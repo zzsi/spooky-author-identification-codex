@@ -1,3 +1,16 @@
+## Iteration 2025-10-29 (Char-pruned validation & diagnostics)
+
+### Budget
+- Overall wall-clock budget: 1.0 hours (target ≤40 minutes active compute).
+- Per-training-run timeout: 20 minutes (expected <5 minutes per CV run).
+- Seeds: {42, 123, 456} (focus on 123 and 456 this pass).
+
+### Hypotheses
+1. **Char-pruned C=7 logistic, CV seed 123** — Re-run the current best configuration with StratifiedKFold(random_state=123) to confirm the 0.3819 log-loss uplift persists; expect |Δ| ≤0.002 versus seed 42 and ≈20 minutes including vectorizer fit.
+2. **Char-pruned C=7 logistic, CV seed 456** — Repeat with StratifiedKFold(random_state=456) as a second alternate fold check; anticipate similar runtime and variance bounds as the seed-123 run.
+3. **Char max_df pruning analysis** — Contrast token frequency stats before/after max_df=0.9 pruning to surface high-impact retained vs dropped n-grams; aims to highlight follow-up feature tweaks within ~15 minutes of scripting.
+4. **CV metadata instrumentation** — Patch the runner to emit the actual cv_random_state in the logged fold scheme/seeds so future variance studies stay unambiguous; quick (<15 minutes) quality-of-life gain without metric impact.
+
 ## Iteration 2025-10-29 (Seed validation & SVD refinement)
 
 ### Budget

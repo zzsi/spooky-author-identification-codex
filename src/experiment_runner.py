@@ -188,17 +188,22 @@ def run_cv_pipeline(
     vectorizer = make_vectorizer(vectorizer_cfg)
     model = make_model(model_cfg)
 
+    n_splits = model_cfg.get("n_splits", 5)
+    cv_random_state = model_cfg.get("cv_random_state", model_cfg.get("random_state", DEFAULT_SEED))
     skf = StratifiedKFold(
-        n_splits=model_cfg.get("n_splits", 5),
+        n_splits=n_splits,
         shuffle=True,
-        random_state=model_cfg.get("cv_random_state", model_cfg.get("random_state", DEFAULT_SEED)),
+        random_state=cv_random_state,
     )
 
     classes = np.sort(labels.unique())
     fold_results: List[FoldResult] = []
     total_fit_time = 0.0
     model_random_state = model_cfg.get("random_state", DEFAULT_SEED)
-    seeds = tuple(model_cfg.get("seeds")) if model_cfg.get("seeds") is not None else (model_random_state,)
+    if model_cfg.get("seeds") is not None:
+        seeds = tuple(model_cfg.get("seeds"))
+    else:
+        seeds = tuple(sorted({model_random_state, cv_random_state}))
 
     for fold_idx, (train_idx, valid_idx) in enumerate(skf.split(texts, labels), start=1):
         pipeline = Pipeline(
@@ -218,7 +223,7 @@ def run_cv_pipeline(
         fold_results.append(
             FoldResult(
                 fold=fold_idx,
-                random_state=model_random_state,
+                random_state=cv_random_state,
                 log_loss=float(fold_loss),
                 fit_time_s=float(fit_time),
             )
@@ -242,6 +247,7 @@ def run_cv_pipeline(
         ci_low=cv_mean - ci_delta,
         ci_high=cv_mean + ci_delta,
         fit_time_s=total_fit_time,
+        fold_scheme=f"StratifiedKFold(n_splits={n_splits}, shuffle=True, random_state={cv_random_state})",
         seeds=seeds,
     )
 
@@ -464,6 +470,60 @@ EXPERIMENT_REGISTRY = {
             "solver": "lbfgs",
             "class_weight": "balanced",
             "random_state": DEFAULT_SEED,
+        },
+    },
+    "tfidf_word_char_logreg_c7_balanced_char80k_prune_cv123": {
+        "description": "Word (1-2 grams) + char_wb (3-5 grams, max_features=80k, min_df=2, max_df=0.9) TF-IDF with logistic regression (C=7, class_weight=balanced), CV seed 123.",
+        "vectorizer": {
+            "word": {
+                "ngram_range": (1, 2),
+                "max_features": 40000,
+                "min_df": 2,
+                "sublinear_tf": True,
+            },
+            "char": {
+                "ngram_range": (3, 5),
+                "max_features": 80000,
+                "min_df": 2,
+                "max_df": 0.9,
+                "sublinear_tf": True,
+            },
+        },
+        "model": {
+            "type": "logistic_regression",
+            "C": 7.0,
+            "max_iter": 1200,
+            "solver": "lbfgs",
+            "class_weight": "balanced",
+            "random_state": DEFAULT_SEED,
+            "cv_random_state": 123,
+        },
+    },
+    "tfidf_word_char_logreg_c7_balanced_char80k_prune_cv456": {
+        "description": "Word (1-2 grams) + char_wb (3-5 grams, max_features=80k, min_df=2, max_df=0.9) TF-IDF with logistic regression (C=7, class_weight=balanced), CV seed 456.",
+        "vectorizer": {
+            "word": {
+                "ngram_range": (1, 2),
+                "max_features": 40000,
+                "min_df": 2,
+                "sublinear_tf": True,
+            },
+            "char": {
+                "ngram_range": (3, 5),
+                "max_features": 80000,
+                "min_df": 2,
+                "max_df": 0.9,
+                "sublinear_tf": True,
+            },
+        },
+        "model": {
+            "type": "logistic_regression",
+            "C": 7.0,
+            "max_iter": 1200,
+            "solver": "lbfgs",
+            "class_weight": "balanced",
+            "random_state": DEFAULT_SEED,
+            "cv_random_state": 456,
         },
     },
     "tfidf_word_char_lexical_logreg": {

@@ -1,0 +1,80 @@
+{
+  "experiment_id": "tfidf_word_char_logreg_c7_balanced_char80k_prune_cv123",
+  "description": "Word (1-2 grams) + char_wb (3-5 grams, max_features=80k, min_df=2, max_df=0.9) TF-IDF with logistic regression (C=7, class_weight=balanced), CV seed 123.",
+  "params": {
+    "vectorizer": {
+      "word": {
+        "ngram_range": [
+          1,
+          2
+        ],
+        "max_features": 40000,
+        "min_df": 2,
+        "sublinear_tf": true
+      },
+      "char": {
+        "ngram_range": [
+          3,
+          5
+        ],
+        "max_features": 80000,
+        "min_df": 2,
+        "max_df": 0.9,
+        "sublinear_tf": true
+      }
+    },
+    "model": {
+      "type": "logistic_regression",
+      "C": 7.0,
+      "max_iter": 1200,
+      "solver": "lbfgs",
+      "class_weight": "balanced",
+      "random_state": 42,
+      "cv_random_state": 123
+    }
+  },
+  "fold_results": [
+    {
+      "fold": 1,
+      "random_state": 123,
+      "log_loss": 0.3843513957368474,
+      "fit_time_s": 4.1283316249609925
+    },
+    {
+      "fold": 2,
+      "random_state": 123,
+      "log_loss": 0.3885689361106226,
+      "fit_time_s": 3.2883314590435475
+    },
+    {
+      "fold": 3,
+      "random_state": 123,
+      "log_loss": 0.39301667414665464,
+      "fit_time_s": 3.4340718329767697
+    },
+    {
+      "fold": 4,
+      "random_state": 123,
+      "log_loss": 0.38504071220480907,
+      "fit_time_s": 4.388230874959845
+    },
+    {
+      "fold": 5,
+      "random_state": 123,
+      "log_loss": 0.3961485388373026,
+      "fit_time_s": 3.214305541012436
+    }
+  ],
+  "cv_mean": 0.38942525140724726,
+  "cv_std": 0.005094172710786125,
+  "ci_low": 0.3849600121508339,
+  "ci_high": 0.3938904906636606,
+  "fit_time_s": 18.45327133295359,
+  "metric_name": "log_loss",
+  "higher_is_better": false,
+  "fold_scheme": "StratifiedKFold(n_splits=5, shuffle=True, random_state=123)",
+  "seeds": [
+    42,
+    123
+  ]
+}

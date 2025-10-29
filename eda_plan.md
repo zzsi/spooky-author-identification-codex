@@ -16,3 +16,9 @@
 1. Profile the expanded 80k char vocabulary to flag ubiquitous n-grams for pruning (global frequency vs author-specific lift).
 2. Examine misclassified sentences under alternate CV seeds to spot recurring character fragments that should be kept or dropped.
 3. Record explained-variance curves for SVD component counts (128–256) to guide dimensionality choices ahead of logistic experiments.
+
+## Refresh 2025-10-29 (char pruning diagnostics)
+
+1. Extract frequency and document coverage stats for char n-grams removed by the max_df=0.9 filter versus those retained to validate the threshold.
+2. Contrast per-author lift for the top retained/pruned n-grams to identify candidates for targeted whitelist/blacklist adjustments.
+3. Summarise notable tokens and their author affinities to feed into next lexical/feature engineering iteration.
