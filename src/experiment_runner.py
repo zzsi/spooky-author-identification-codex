@@ -3,7 +3,7 @@ import json
 import time
 from dataclasses import dataclass, asdict
 from pathlib import Path
-from typing import Dict, List, Sequence
+from typing import Dict, List, Optional, Sequence
 
 import numpy as np
 import pandas as pd
@@ -51,6 +51,8 @@ class ExperimentResult:
     higher_is_better: bool = False
     fold_scheme: str = "StratifiedKFold(n_splits=5, shuffle=True, random_state=42)"
     seeds: Sequence[int] = (DEFAULT_SEED,)
+    oof_predictions_path: Optional[str] = None
+    fold_metrics_path: Optional[str] = None
 
 
 def load_data() -> pd.DataFrame:
@@ -185,6 +187,8 @@ def run_cv_pipeline(
     model_cfg: Dict,
     experiment_id: str,
     description: str,
+    ids: Optional[pd.Series] = None,
+    oof_dir: Optional[Path] = None,
 ) -> ExperimentResult:
     vectorizer = make_vectorizer(vectorizer_cfg)
     model = make_model(model_cfg)
@@ -221,6 +225,14 @@ def run_cv_pipeline(
     else:
         seeds = tuple(sorted({model_random_state, cv_random_state}))
 
+    if ids is not None:
+        if len(ids) != len(texts):
+            raise ValueError("ids length must match number of texts for OOF persistence.")
+        ids_series = ids.reset_index(drop=True)
+    else:
+        ids_series = pd.Series(texts.index, name="row_index").reset_index(drop=True)
+    oof_records: List[pd.DataFrame] = []
+
     for split_idx, (train_idx, valid_idx) in enumerate(splitter.split(texts, labels)):
         if cv_repeats > 1:
             repeat_idx = split_idx // n_splits + 1
@@ -251,11 +263,57 @@ def run_cv_pipeline(
                 repeat=repeat_idx,
             )
         )
+        if oof_dir is not None:
+            fold_df = pd.DataFrame(probas, columns=[f"proba_{cls}" for cls in classes])
+            fold_df.insert(0, "true_author", labels.iloc[valid_idx].values)
+            fold_df.insert(0, "id", ids_series.iloc[valid_idx].values)
+            fold_df["repeat"] = repeat_idx
+            fold_df["fold"] = fold_idx
+            fold_df["cv_random_state"] = cv_random_state
+            fold_df["model_random_state"] = model_random_state
+            fold_df["split_index"] = split_idx + 1
+            oof_records.append(fold_df)
 
     losses = np.array([fr.log_loss for fr in fold_results])
     cv_mean = float(losses.mean())
     cv_std = float(losses.std(ddof=1)) if len(losses) > 1 else 0.0
     ci_delta = 1.96 * cv_std / np.sqrt(len(losses)) if len(losses) > 1 else 0.0
+
+    oof_predictions_path = None
+    fold_metrics_path = None
+    if oof_dir is not None:
+        output_root = Path(oof_dir) / experiment_id
+        output_root.mkdir(parents=True, exist_ok=True)
+
+        oof_df = pd.concat(oof_records, ignore_index=True)
+        oof_predictions_path = str((output_root / "oof_predictions.csv").resolve())
+        oof_df.to_csv(oof_predictions_path, index=False)
+
+        fold_metrics = pd.DataFrame(
+            [
+                {
+                    "repeat": fr.repeat,
+                    "fold": fr.fold,
+                    "cv_random_state": fr.random_state,
+                    "log_loss": fr.log_loss,
+                    "fit_time_s": fr.fit_time_s,
+                }
+                for fr in fold_results
+            ]
+        )
+        fold_metrics_path = str((output_root / "fold_metrics.csv").resolve())
+        fold_metrics.to_csv(fold_metrics_path, index=False)
+
+        metadata = {
+            "experiment_id": experiment_id,
+            "description": description,
+            "classes": classes.tolist(),
+            "vectorizer": vectorizer_cfg,
+            "model": model_cfg,
+            "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        }
+        metadata_path = output_root / "metadata.json"
+        metadata_path.write_text(json.dumps(metadata, indent=2))
 
     return ExperimentResult(
         experiment_id=experiment_id,
@@ -272,6 +330,8 @@ def run_cv_pipeline(
         fit_time_s=total_fit_time,
         fold_scheme=fold_scheme,
         seeds=seeds,
+        oof_predictions_path=oof_predictions_path,
+        fold_metrics_path=fold_metrics_path,
     )
 
 
@@ -559,6 +619,32 @@ EXPERIMENT_REGISTRY = {
                 "ngram_range": (3, 5),
                 "max_features": 80000,
                 "min_df": 2,
+                "max_df": 0.9,
+                "sublinear_tf": True,
+            },
+        },
+        "model": {
+            "type": "logistic_regression",
+            "C": 7.0,
+            "max_iter": 1200,
+            "solver": "lbfgs",
+            "class_weight": "balanced",
+            "random_state": DEFAULT_SEED,
+        },
+    },
+    "tfidf_word_char_logreg_c7_balanced_char80k_prune_min_df3": {
+        "description": "Word (1-2 grams) + char_wb (3-5 grams, max_features=80k, min_df=3, max_df=0.9) TF-IDF with logistic regression (C=7, class_weight=balanced).",
+        "vectorizer": {
+            "word": {
+                "ngram_range": (1, 2),
+                "max_features": 40000,
+                "min_df": 2,
+                "sublinear_tf": True,
+            },
+            "char": {
+                "ngram_range": (3, 5),
+                "max_features": 80000,
+                "min_df": 3,
                 "max_df": 0.9,
                 "sublinear_tf": True,
             },
@@ -1068,12 +1154,18 @@ def main():
         type=Path,
         help="Optional path to write JSON results.",
     )
+    parser.add_argument(
+        "--oof-dir",
+        type=Path,
+        help="Optional directory to persist out-of-fold predictions and fold metrics.",
+    )
     args = parser.parse_args()
 
     config = EXPERIMENT_REGISTRY[args.experiment]
     data = load_data()
     texts = data["text"]
     labels = data["author"]
+    ids = data["id"] if "id" in data.columns else pd.Series(range(len(data)))
 
     result = run_cv_pipeline(
         texts=texts,
@@ -1082,6 +1174,8 @@ def main():
         model_cfg=config["model"],
         experiment_id=args.experiment,
         description=config["description"],
+        ids=ids,
+        oof_dir=args.oof_dir,
     )
 
     payload = format_dataclass(result)

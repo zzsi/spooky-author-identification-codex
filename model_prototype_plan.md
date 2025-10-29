@@ -1,3 +1,16 @@
+## Iteration 2025-10-30 (OOF aggregation groundwork)
+
+### Budget
+- Overall wall-clock budget: 1.4 hours (≤45 minutes compute, remainder for instrumentation/analysis).
+- Per-training-run timeout: 25 minutes (expect 35–40 minutes only for repeated CV capturing OOF dumps).
+- Seeds: RepeatedStratifiedKFold with `cv_random_state∈{42,123,456}`, n_repeats=2; model seeds {42,123,456}.
+
+### Hypotheses
+1. **Persist OOF probabilities and fold metadata in the CV harness** — Adding structured dumps (probabilities + fold assignments) should take ≤30 minutes scripting and unlock downstream ensembling/diagnostics without affecting current metrics.
+2. **Re-run the min_df=2 logistic pipeline with OOF capture for cv_random_state∈{42,123,456}** — Expect log-loss means to mirror prior runs (≈0.385–0.387) while producing aligned OOF files for aggregation; anticipate ≤40 minutes compute per repeated run.
+3. **Average OOF probabilities across seeds for the min_df=2 model** — Combining the captured OOF dumps should reduce per-fold variance, targeting ≤0.0008 mean log-loss improvement on the blended holdout predictions with <15 minutes analysis.
+4. **Blend min_df={2,3} OOF predictions (same seeds) to probe whitelist value** — Test whether simple averaging across pruned vocabularies nudges log loss downward (goal ≥0.0005 improvement) within 20 minutes of scripting/evaluation.
+
 ## Iteration 2025-10-30 (Repeated CV seed sweep + vocab diagnostics)
 
 ### Budget
