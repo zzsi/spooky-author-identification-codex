@@ -16,6 +16,10 @@ from sklearn.pipeline import FeatureUnion, Pipeline
 from sklearn.feature_extraction.text import TfidfVectorizer
 from lightgbm import LGBMClassifier
 
+try:
+    from .feature_extractors import LexicalCueTransformer
+except ImportError:  # pragma: no cover
+    from feature_extractors import LexicalCueTransformer
 
 DATA_DIR = Path("data")
 DEFAULT_SEED = 42
@@ -85,6 +89,14 @@ def make_vectorizer(config: Dict) -> BaseEstimator:
                     min_df=char_cfg.get("min_df", 1),
                     sublinear_tf=char_cfg.get("sublinear_tf", False),
                 ),
+            )
+        )
+    if config.get("lexical"):
+        lexical_cfg = config["lexical"]
+        parts.append(
+            (
+                "lexical",
+                LexicalCueTransformer(**lexical_cfg),
             )
         )
     if not parts:
@@ -220,6 +232,191 @@ EXPERIMENT_REGISTRY = {
         "model": {
             "type": "logistic_regression",
             "C": 4.0,
+            "max_iter": 1000,
+            "solver": "lbfgs",
+            "random_state": DEFAULT_SEED,
+        },
+    },
+    "tfidf_word_char_logreg_c4": {
+        "description": "Word (1-2 grams) + char_wb (3-5 grams) TF-IDF with logistic regression (C=4).",
+        "vectorizer": {
+            "word": {
+                "ngram_range": (1, 2),
+                "max_features": 40000,
+                "min_df": 2,
+                "sublinear_tf": True,
+            },
+            "char": {
+                "ngram_range": (3, 5),
+                "max_features": 60000,
+                "min_df": 3,
+                "sublinear_tf": True,
+            },
+        },
+        "model": {
+            "type": "logistic_regression",
+            "C": 4.0,
+            "max_iter": 1000,
+            "solver": "lbfgs",
+            "random_state": DEFAULT_SEED,
+        },
+    },
+    "tfidf_word_char_logreg_c6": {
+        "description": "Word (1-2 grams) + char_wb (3-5 grams) TF-IDF with logistic regression (C=6).",
+        "vectorizer": {
+            "word": {
+                "ngram_range": (1, 2),
+                "max_features": 40000,
+                "min_df": 2,
+                "sublinear_tf": True,
+            },
+            "char": {
+                "ngram_range": (3, 5),
+                "max_features": 60000,
+                "min_df": 3,
+                "sublinear_tf": True,
+            },
+        },
+        "model": {
+            "type": "logistic_regression",
+            "C": 6.0,
+            "max_iter": 1000,
+            "solver": "lbfgs",
+            "random_state": DEFAULT_SEED,
+        },
+    },
+    "tfidf_word_char_logreg_c6_balanced": {
+        "description": "Word (1-2 grams) + char_wb (3-5 grams) TF-IDF with logistic regression (C=6, class_weight=balanced).",
+        "vectorizer": {
+            "word": {
+                "ngram_range": (1, 2),
+                "max_features": 40000,
+                "min_df": 2,
+                "sublinear_tf": True,
+            },
+            "char": {
+                "ngram_range": (3, 5),
+                "max_features": 60000,
+                "min_df": 3,
+                "sublinear_tf": True,
+            },
+        },
+        "model": {
+            "type": "logistic_regression",
+            "C": 6.0,
+            "max_iter": 1000,
+            "solver": "lbfgs",
+            "class_weight": "balanced",
+            "random_state": DEFAULT_SEED,
+        },
+    },
+    "tfidf_word_char_lexical_logreg": {
+        "description": "Word (1-2 grams) + char_wb (3-5 grams) TF-IDF with engineered lexical cue features and logistic regression.",
+        "vectorizer": {
+            "word": {
+                "ngram_range": (1, 2),
+                "max_features": 40000,
+                "min_df": 2,
+                "sublinear_tf": True,
+            },
+            "char": {
+                "ngram_range": (3, 5),
+                "max_features": 60000,
+                "min_df": 3,
+                "sublinear_tf": True,
+            },
+            "lexical": {
+                "cue_sets": [
+                    {
+                        "name": "hpl_mythos_density",
+                        "tokens": [
+                            "cthulhu",
+                            "nameless",
+                            "eldritch",
+                            "azathoth",
+                            "shoggoth",
+                            "nyarlathotep",
+                            "dagon",
+                            "rlyeh",
+                            "innsmouth",
+                            "kadath",
+                            "ulthar",
+                            "carter",
+                            "necronomicon",
+                            "gibbering",
+                            "cosmic",
+                            "cyclopean",
+                            "abyss",
+                            "daemon",
+                            "madness",
+                            "monstrous",
+                        ],
+                        "mode": "density",
+                    },
+                    {
+                        "name": "hpl_mythos_flag",
+                        "tokens": [
+                            "cthulhu",
+                            "nameless",
+                            "eldritch",
+                            "azathoth",
+                            "shoggoth",
+                            "nyarlathotep",
+                            "dagon",
+                            "rlyeh",
+                            "innsmouth",
+                            "kadath",
+                            "ulthar",
+                            "carter",
+                            "necronomicon",
+                        ],
+                        "mode": "binary",
+                    },
+                    {
+                        "name": "eap_archaic_density",
+                        "tokens": [
+                            "upon",
+                            "thy",
+                            "thee",
+                            "thou",
+                            "quoth",
+                            "hath",
+                            "shalt",
+                            "anon",
+                            "oft",
+                            "nay",
+                            "whilst",
+                            "ere",
+                            "ye",
+                            "verily",
+                        ],
+                        "mode": "density",
+                    },
+                    {
+                        "name": "mws_feminine_density",
+                        "tokens": [
+                            "she",
+                            "her",
+                            "herself",
+                            "mother",
+                            "sister",
+                            "daughter",
+                            "love",
+                            "feelings",
+                            "affection",
+                            "heart",
+                            "spirit",
+                        ],
+                        "mode": "density",
+                    },
+                ],
+                "lowercase": True,
+                "smoothing": 1.0,
+            },
+        },
+        "model": {
+            "type": "logistic_regression",
+            "C": 5.0,
             "max_iter": 1000,
             "solver": "lbfgs",
             "random_state": DEFAULT_SEED,

@@ -1,3 +1,16 @@
+## Iteration 2025-10-29 (Lexical feature refinement)
+
+### Budget
+- Overall wall-clock budget: 1.5 hours.
+- Per-training-run timeout: 20 minutes (prefer ≤12 minutes).
+- Seeds: {42, 123, 456}.
+
+### Hypotheses
+1. **Augment TF-IDF logistic with lexical ratio features (Lovecraft vs Poe cues)** — Incorporate targeted token frequency ratios sourced from misclassification review; expect ≤0.01 log-loss gain if cues resolve HPL↔EAP confusions (≈25 minutes including feature extraction + CV).  
+2. **Logistic C sweep (C∈{4,5,6,7,8}, class_weight∈{None,'balanced'})** — Quantify regularization sensitivity to ensure current setting is near-optimal; target 0.002–0.005 log-loss improvement or confirmation of robustness (≈30 minutes across runs with reuse of cached matrices).  
+3. **TF-IDF → TruncatedSVD (128 comps) + Logistic Regression** — Reduce sparsity while retaining interactions; may enable lower log loss if components capture style patterns (≈18 minutes per CV run).  
+4. **Char n-gram 3–6 with feature capping (max_features≈400000) + logistic** — Test whether extending char window while trimming tails improves performance without overfitting (≈15 minutes per CV run).
+
 ## Iteration 2025-10-29 (LightGBM exploration)
 
 ### Budget

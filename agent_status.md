@@ -1,10 +1,10 @@
 best:
   metric_name: log_loss
-  cv_mean: 0.387466
-  ci_95: [0.381398, 0.393535]
-  approach: "Word + char TF-IDF logistic regression (C=5)"
-  updated_at: 2025-10-29T15:06:48Z
+  cv_mean: 0.384519
+  ci_95: [0.378191, 0.390847]
+  approach: "Word + char TF-IDF logistic regression (C=6, class_weight=balanced)"
+  updated_at: 2025-10-29T20:35:00Z
 next_actions:
-  - "Engineer HPL-vs-EAP lexical signals from misclassification log and re-evaluate logistic regression."
-  - "Sweep logistic regularization (C around 4-8, optional class_weight='balanced') to quantify sensitivity."
-  - "Test SVD-reduced TF-IDF features with LightGBM or linear models for interaction capture without heavy trees."
+  - "Quantify truncated SVD (≈128 comps) + logistic regression to test low-rank TF-IDF representations."
+  - "Refine engineered lexical cues using data-driven token selection from updated misclassification analysis."
+  - "Probe higher-C regularization (C≈7-8) and alternative char n-gram caps to confirm optimum."
