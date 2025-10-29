@@ -5,5 +5,6 @@ best:
   approach: "Word + char TF-IDF logistic regression (C=5)"
   updated_at: 2025-10-29T15:06:48Z
 next_actions:
-  - "Run LightGBM on TF-IDF features to evaluate tree-based performance."
-  - "Inspect fold-level misclassifications to guide feature refinements."
+  - "Engineer HPL-vs-EAP lexical signals from misclassification log and re-evaluate logistic regression."
+  - "Sweep logistic regularization (C around 4-8, optional class_weight='balanced') to quantify sensitivity."
+  - "Test SVD-reduced TF-IDF features with LightGBM or linear models for interaction capture without heavy trees."

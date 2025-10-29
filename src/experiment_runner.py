@@ -14,6 +14,7 @@ from sklearn.metrics import log_loss
 from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import FeatureUnion, Pipeline
 from sklearn.feature_extraction.text import TfidfVectorizer
+from lightgbm import LGBMClassifier
 
 
 DATA_DIR = Path("data")
@@ -93,6 +94,49 @@ def make_vectorizer(config: Dict) -> BaseEstimator:
     return FeatureUnion(parts)
 
 
+def make_model(config: Dict) -> BaseEstimator:
+    cfg = dict(config)
+    model_type = cfg.pop("type", "logistic_regression")
+    reserved_keys = {"n_splits", "cv_random_state", "seeds"}
+    for key in reserved_keys:
+        cfg.pop(key, None)
+
+    if model_type == "logistic_regression":
+        defaults = {
+            "penalty": "l2",
+            "C": 4.0,
+            "fit_intercept": True,
+            "solver": "lbfgs",
+            "max_iter": 1000,
+            "class_weight": None,
+            "n_jobs": None,
+            "random_state": cfg.get("random_state", DEFAULT_SEED),
+        }
+        defaults.update(cfg)
+        return LogisticRegression(**defaults)
+
+    if model_type == "lightgbm":
+        defaults = {
+            "objective": "multiclass",
+            "learning_rate": 0.1,
+            "n_estimators": 200,
+            "num_leaves": 31,
+            "max_depth": -1,
+            "min_child_samples": 20,
+            "subsample": 1.0,
+            "subsample_freq": 0,
+            "colsample_bytree": 1.0,
+            "reg_alpha": 0.0,
+            "reg_lambda": 0.0,
+            "n_jobs": -1,
+            "random_state": cfg.get("random_state", DEFAULT_SEED),
+        }
+        defaults.update(cfg)
+        return LGBMClassifier(**defaults)
+
+    raise ValueError(f"Unsupported model type '{model_type}'")
+
+
 def run_cv_pipeline(
     texts: pd.Series,
     labels: pd.Series,
@@ -102,29 +146,19 @@ def run_cv_pipeline(
     description: str,
 ) -> ExperimentResult:
     vectorizer = make_vectorizer(vectorizer_cfg)
-    model_kwargs = {
-        "penalty": model_cfg.get("penalty", "l2"),
-        "C": model_cfg.get("C", 4.0),
-        "fit_intercept": True,
-        "solver": model_cfg.get("solver", "lbfgs"),
-        "max_iter": model_cfg.get("max_iter", 1000),
-        "class_weight": model_cfg.get("class_weight"),
-        "n_jobs": None,
-        "random_state": model_cfg.get("random_state", DEFAULT_SEED),
-    }
-    if model_cfg.get("multi_class") is not None:
-        model_kwargs["multi_class"] = model_cfg["multi_class"]
-    model = LogisticRegression(**model_kwargs)
+    model = make_model(model_cfg)
 
     skf = StratifiedKFold(
         n_splits=model_cfg.get("n_splits", 5),
         shuffle=True,
-        random_state=model_cfg.get("random_state", DEFAULT_SEED),
+        random_state=model_cfg.get("cv_random_state", model_cfg.get("random_state", DEFAULT_SEED)),
     )
 
     classes = np.sort(labels.unique())
     fold_results: List[FoldResult] = []
     total_fit_time = 0.0
+    model_random_state = model_cfg.get("random_state", DEFAULT_SEED)
+    seeds = tuple(model_cfg.get("seeds")) if model_cfg.get("seeds") is not None else (model_random_state,)
 
     for fold_idx, (train_idx, valid_idx) in enumerate(skf.split(texts, labels), start=1):
         pipeline = Pipeline(
@@ -144,7 +178,7 @@ def run_cv_pipeline(
         fold_results.append(
             FoldResult(
                 fold=fold_idx,
-                random_state=model.random_state if hasattr(model, "random_state") else DEFAULT_SEED,
+                random_state=model_random_state,
                 log_loss=float(fold_loss),
                 fit_time_s=float(fit_time),
             )
@@ -168,6 +202,7 @@ def run_cv_pipeline(
         ci_low=cv_mean - ci_delta,
         ci_high=cv_mean + ci_delta,
         fit_time_s=total_fit_time,
+        seeds=seeds,
     )
 
 
@@ -183,6 +218,7 @@ EXPERIMENT_REGISTRY = {
             }
         },
         "model": {
+            "type": "logistic_regression",
             "C": 4.0,
             "max_iter": 1000,
             "solver": "lbfgs",
@@ -206,8 +242,87 @@ EXPERIMENT_REGISTRY = {
             },
         },
         "model": {
+            "type": "logistic_regression",
             "C": 5.0,
             "max_iter": 1000,
+            "solver": "lbfgs",
+            "random_state": DEFAULT_SEED,
+        },
+    },
+    "tfidf_word_char_lgbm": {
+        "description": "Word (1-2 grams) + char_wb (3-5 grams) TF-IDF with LightGBM classifier.",
+        "vectorizer": {
+            "word": {
+                "ngram_range": (1, 2),
+                "max_features": 40000,
+                "min_df": 2,
+                "sublinear_tf": True,
+            },
+            "char": {
+                "ngram_range": (3, 5),
+                "max_features": 60000,
+                "min_df": 3,
+                "sublinear_tf": True,
+            },
+        },
+        "model": {
+            "type": "lightgbm",
+            "n_estimators": 400,
+            "learning_rate": 0.05,
+            "num_leaves": 63,
+            "min_child_samples": 30,
+            "feature_fraction": 0.5,
+            "bagging_fraction": 0.8,
+            "bagging_freq": 1,
+            "reg_lambda": 1.0,
+            "random_state": DEFAULT_SEED,
+            "n_jobs": -1,
+        },
+    },
+    "tfidf_word_lgbm": {
+        "description": "Word-level TF-IDF (1-2 grams) with LightGBM classifier (ablation without char n-grams).",
+        "vectorizer": {
+            "word": {
+                "ngram_range": (1, 2),
+                "max_features": 40000,
+                "min_df": 2,
+                "sublinear_tf": True,
+            }
+        },
+        "model": {
+            "type": "lightgbm",
+            "n_estimators": 300,
+            "learning_rate": 0.07,
+            "num_leaves": 47,
+            "min_child_samples": 25,
+            "feature_fraction": 0.6,
+            "bagging_fraction": 0.8,
+            "bagging_freq": 1,
+            "reg_lambda": 0.5,
+            "random_state": DEFAULT_SEED,
+            "n_jobs": -1,
+        },
+    },
+    "tfidf_word_char_logreg_char6": {
+        "description": "Word (1-2 grams) + char_wb (3-6 grams) TF-IDF with logistic regression (C=3).",
+        "vectorizer": {
+            "word": {
+                "ngram_range": (1, 2),
+                "max_features": 40000,
+                "min_df": 2,
+                "sublinear_tf": True,
+            },
+            "char": {
+                "ngram_range": (3, 6),
+                "max_features": 80000,
+                "min_df": 3,
+                "sublinear_tf": True,
+            },
+        },
+        "model": {
+            "type": "logistic_regression",
+            "C": 3.0,
+            "max_iter": 1500,
             "solver": "lbfgs",
             "random_state": DEFAULT_SEED,
         },
