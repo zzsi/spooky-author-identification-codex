@@ -1,0 +1,121 @@
+{
+  "experiment_id": "tfidf_word_char_logreg_c7_balanced_char80k_prune_rep2_cv123",
+  "description": "Word (1-2 grams) + char_wb (3-5 grams, max_features=80k, min_df=2, max_df=0.9) TF-IDF with logistic regression (C=7, class_weight=balanced), 5x2 repeated StratifiedKFold (cv_random_state=123).",
+  "params": {
+    "vectorizer": {
+      "word": {
+        "ngram_range": [
+          1,
+          2
+        ],
+        "max_features": 40000,
+        "min_df": 2,
+        "sublinear_tf": true
+      },
+      "char": {
+        "ngram_range": [
+          3,
+          5
+        ],
+        "max_features": 80000,
+        "min_df": 2,
+        "max_df": 0.9,
+        "sublinear_tf": true
+      }
+    },
+    "model": {
+      "type": "logistic_regression",
+      "C": 7.0,
+      "max_iter": 1200,
+      "solver": "lbfgs",
+      "class_weight": "balanced",
+      "random_state": 42,
+      "cv_repeats": 2,
+      "cv_random_state": 123
+    }
+  },
+  "fold_results": [
+    {
+      "fold": 1,
+      "random_state": 123,
+      "log_loss": 0.3843513957368474,
+      "fit_time_s": 4.15410216600867,
+      "repeat": 1
+    },
+    {
+      "fold": 2,
+      "random_state": 123,
+      "log_loss": 0.3885689361106226,
+      "fit_time_s": 3.321220416983124,
+      "repeat": 1
+    },
+    {
+      "fold": 3,
+      "random_state": 123,
+      "log_loss": 0.39301667414665464,
+      "fit_time_s": 3.423348000040278,
+      "repeat": 1
+    },
+    {
+      "fold": 4,
+      "random_state": 123,
+      "log_loss": 0.38504071220480907,
+      "fit_time_s": 4.384354332985822,
+      "repeat": 1
+    },
+    {
+      "fold": 5,
+      "random_state": 123,
+      "log_loss": 0.3961485388373026,
+      "fit_time_s": 3.2070175409899093,
+      "repeat": 1
+    },
+    {
+      "fold": 1,
+      "random_state": 123,
+      "log_loss": 0.37141447152841184,
+      "fit_time_s": 3.6797883749823086,
+      "repeat": 2
+    },
+    {
+      "fold": 2,
+      "random_state": 123,
+      "log_loss": 0.374553706513896,
+      "fit_time_s": 4.124667083029635,
+      "repeat": 2
+    },
+    {
+      "fold": 3,
+      "random_state": 123,
+      "log_loss": 0.3831197391301741,
+      "fit_time_s": 4.483561458997428,
+      "repeat": 2
+    },
+    {
+      "fold": 4,
+      "random_state": 123,
+      "log_loss": 0.4072084330688822,
+      "fit_time_s": 3.884529292001389,
+      "repeat": 2
+    },
+    {
+      "fold": 5,
+      "random_state": 123,
+      "log_loss": 0.3875629182611944,
+      "fit_time_s": 3.6229110410204157,
+      "repeat": 2
+    }
+  ],
+  "cv_mean": 0.3870985525538795,
+  "cv_std": 0.010299339062286066,
+  "ci_low": 0.3807149560669708,
+  "ci_high": 0.39348214904078815,
+  "fit_time_s": 38.28549970703898,
+  "metric_name": "log_loss",
+  "higher_is_better": false,
+  "fold_scheme": "RepeatedStratifiedKFold(n_splits=5, n_repeats=2, random_state=123)",
+  "seeds": [
+    42,
+    123
+  ]
+}

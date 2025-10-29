@@ -1,3 +1,15 @@
+## Iteration 2025-10-30 (Repeated CV seed sweep + vocab diagnostics)
+
+### Budget
+- Overall wall-clock budget: 1.3 hours (≤40 minutes cumulative training, remainder for analysis/logging).
+- Per-training-run timeout: 20 minutes (expect ~35 minutes per 5x2 repeated CV run including vectorizer fit).
+- Seeds: RepeatedStratifiedKFold with `cv_random_state∈{42,123,456}`, n_repeats=2, n_splits=5.
+
+### Hypotheses
+1. **C=7 balanced logistic (char max_df=0.9, min_df=2) with 5x2 repeated CV, cv_random_state=123** — Validate whether the repeated mean remains near 0.385; expect ≤0.001 variance relative to the seed-42 baseline and ~35 minutes runtime.
+2. **Same configuration with cv_random_state=456** — Confirm stability under a second alternate shuffle; anticipate comparable runtime and potentially highlight outlier folds if the mean drifts >0.0015.
+3. **Char min_df vocabulary diff tooling** — Automate n-gram frequency diffs between min_df={2,3} under max_df=0.9 to identify high-signal shards for potential manual adjustments; target ≤20 minutes scripting and visualization prep.
+
 ## Iteration 2025-10-30 (Repeated CV + char min_df sweep)
 
 ### Budget

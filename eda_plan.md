@@ -5,6 +5,12 @@
 3. Check for missing or anomalous texts (empty strings, extremely long sentences) that may need preprocessing.
 4. Derive fold-level misclassification snapshots for current best model to prioritize feature adjustments.
 
+## Refresh 2025-10-30 (min_df vocabulary diffs)
+
+1. Generate comparative frequency tables for char n-grams retained vs removed when raising `min_df` from 2→3 under `max_df=0.9`.
+2. Highlight top n-grams whose author-specific lift drops most when `min_df` increases to flag manual keep/drop candidates.
+3. Summarise actionable findings (e.g., candidate whitelist chars) to feed into future feature engineering or ensembling.
+
 ## Refresh 2025-10-29
 
 1. Trace top HPL↔EAP misclassifications back to raw text snippets to annotate distinctive lexical markers.
