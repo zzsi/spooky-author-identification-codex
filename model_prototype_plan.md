@@ -1,3 +1,17 @@
+## Iteration 2025-10-30 (Repeated CV + char min_df sweep)
+
+### Budget
+- Overall wall-clock budget: 1.4 hours (target ≤45 minutes compute + 20 minutes code/analysis).
+- Per-training-run timeout: 20 minutes (expect ~25 minutes per 5x2 repeated CV run).
+- Seeds: {42, 123, 456} aggregated via RepeatedStratifiedKFold (n_repeats=2).
+
+### Hypotheses
+1. **Harness upgrade with RepeatedStratifiedKFold support** — Extend the CV runner to accept `cv_repeats` so repeated 5-fold averages are turnkey; expect ≤20 minutes implementation + smoke tests and reduced variance in downstream logs.
+2. **C=7 balanced logistic (char max_df=0.9, min_df=2) with 5x2 repeated CV** — Establish a stabilized baseline mean/CI leveraging two shuffles; anticipate log loss ≈0.382 ± tighter bounds than single-seed runs and ≤25 minutes compute.
+3. **C=7 balanced logistic (char max_df=0.9, min_df=3) with 5x2 repeated CV** — Trim the noisiest char shards to test if slightly higher min_df yields ≤0.001 log-loss gain while keeping vocab manageable; ≈25 minutes compute.
+4. **C=7 balanced logistic (char max_df=0.9, min_df=4) with 5x2 repeated CV** — Probe whether additional pruning harms performance; expect possible degradation (≤0.002) but clarifies sensitivity; ≈25 minutes compute.
+5. **Char vocabulary diff diagnostics** — Script the n-gram frequency diffs between min_df∈{2,3,4} to highlight retained/removed cues for follow-up feature work; aim for ≤15 minutes scripting/analysis.
+
 ## Iteration 2025-10-30 (Char pruning seed study)
 
 ### Budget
