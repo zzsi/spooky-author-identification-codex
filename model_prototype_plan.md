@@ -1,3 +1,16 @@
+## Iteration 2025-10-30 (Dimensionality reduction & regularization follow-up)
+
+### Budget
+- Overall wall-clock budget: 1.25 hours (aim to finish within 1 hour).
+- Per-training-run timeout: 18 minutes (prefer ≤12 minutes).
+- Seeds: {42, 123, 456}.
+
+### Hypotheses
+1. **TruncatedSVD (≈128 comps) + logistic regression (C tuned around 2–4)** — Compress TF-IDF to dense components to capture cross-token interactions while stabilizing LightGBM-style gains; expect ≤0.006 log-loss change (improve or degrade) with ~25 minutes including decomposition caching.
+2. **Logistic high-C sweep (C∈{7,8}, class_weight∈{None,'balanced'})** — Confirm whether looser regularization continues to help or introduces overfitting; target ≥0.001 log-loss improvement if gains persist (≈20 minutes using cached vectorizers).
+3. **Char n-gram cap adjustment (3–5 with max_features 80k, min_df 2)** — Test whether allowing denser char vocabulary without extending n-gram range recovers missed HPL cues; expect small (<0.003) movement, ~18 minutes per run.
+4. **Hybrid TF-IDF + SVD residual features (concatenate 128-component SVD with top lexical cues)** — Gauge if combining dense semantic factors with curated cues reduces HPL↔EAP confusions (≈28 minutes end-to-end).
+
 ## Iteration 2025-10-29 (Lexical feature refinement)
 
 ### Budget

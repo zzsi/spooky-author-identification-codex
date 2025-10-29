@@ -1,10 +1,10 @@
 best:
   metric_name: log_loss
-  cv_mean: 0.384519
-  ci_95: [0.378191, 0.390847]
-  approach: "Word + char TF-IDF logistic regression (C=6, class_weight=balanced)"
-  updated_at: 2025-10-29T20:35:00Z
+  cv_mean: 0.382647
+  ci_95: [0.376434, 0.388861]
+  approach: "Word + char TF-IDF logistic regression (C=7, class_weight=balanced)"
+  updated_at: 2025-10-29T21:42:23Z
 next_actions:
-  - "Quantify truncated SVD (≈128 comps) + logistic regression to test low-rank TF-IDF representations."
-  - "Refine engineered lexical cues using data-driven token selection from updated misclassification analysis."
-  - "Probe higher-C regularization (C≈7-8) and alternative char n-gram caps to confirm optimum."
+  - "Validate C=7 balanced logistic across seeds {123,456} to confirm lift over prior best."
+  - "Re-run char vocabulary expansion with per-class token pruning to stabilise gains without overfitting."
+  - "Revisit dimensionality reduction with tuned component counts / scaling after diagnosing current SVD collapse."

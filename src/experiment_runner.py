@@ -14,6 +14,8 @@ from sklearn.metrics import log_loss
 from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import FeatureUnion, Pipeline
 from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.decomposition import TruncatedSVD
+from sklearn.preprocessing import StandardScaler
 from lightgbm import LGBMClassifier
 
 try:
@@ -61,9 +63,13 @@ def load_data() -> pd.DataFrame:
 
 
 def make_vectorizer(config: Dict) -> BaseEstimator:
+    cfg = dict(config)
+    svd_cfg = cfg.pop("svd", None)
+    scaler_cfg = cfg.pop("svd_scaler", None)
+
     parts = []
-    if config.get("word"):
-        word_cfg = config["word"]
+    if cfg.get("word"):
+        word_cfg = cfg["word"]
         parts.append(
             (
                 "word",
@@ -77,8 +83,8 @@ def make_vectorizer(config: Dict) -> BaseEstimator:
                 ),
             )
         )
-    if config.get("char"):
-        char_cfg = config["char"]
+    if cfg.get("char"):
+        char_cfg = cfg["char"]
         parts.append(
             (
                 "char",
@@ -91,8 +97,8 @@ def make_vectorizer(config: Dict) -> BaseEstimator:
                 ),
             )
         )
-    if config.get("lexical"):
-        lexical_cfg = config["lexical"]
+    if cfg.get("lexical"):
+        lexical_cfg = cfg["lexical"]
         parts.append(
             (
                 "lexical",
@@ -101,9 +107,31 @@ def make_vectorizer(config: Dict) -> BaseEstimator:
         )
     if not parts:
         raise ValueError("Vectorizer config must include at least one of 'word' or 'char'")
+    base_vectorizer: BaseEstimator
     if len(parts) == 1:
-        return parts[0][1]
-    return FeatureUnion(parts)
+        base_vectorizer = parts[0][1]
+    else:
+        base_vectorizer = FeatureUnion(parts)
+
+    if svd_cfg:
+        svd_defaults = {
+            "n_components": 128,
+            "random_state": DEFAULT_SEED,
+        }
+        svd_defaults.update(svd_cfg)
+        svd = TruncatedSVD(**svd_defaults)
+        steps = [("features", base_vectorizer), ("svd", svd)]
+        if scaler_cfg is not None:
+            scaler_defaults = {
+                "with_mean": True,
+                "with_std": True,
+            }
+            scaler_defaults.update(scaler_cfg)
+            scaler = StandardScaler(**scaler_defaults)
+            steps.append(("svd_scaler", scaler))
+        return Pipeline(steps)
+
+    return base_vectorizer
 
 
 def make_model(config: Dict) -> BaseEstimator:
@@ -310,6 +338,56 @@ EXPERIMENT_REGISTRY = {
             "random_state": DEFAULT_SEED,
         },
     },
+    "tfidf_word_char_logreg_c7_balanced": {
+        "description": "Word (1-2 grams) + char_wb (3-5 grams) TF-IDF with logistic regression (C=7, class_weight=balanced).",
+        "vectorizer": {
+            "word": {
+                "ngram_range": (1, 2),
+                "max_features": 40000,
+                "min_df": 2,
+                "sublinear_tf": True,
+            },
+            "char": {
+                "ngram_range": (3, 5),
+                "max_features": 60000,
+                "min_df": 3,
+                "sublinear_tf": True,
+            },
+        },
+        "model": {
+            "type": "logistic_regression",
+            "C": 7.0,
+            "max_iter": 1000,
+            "solver": "lbfgs",
+            "class_weight": "balanced",
+            "random_state": DEFAULT_SEED,
+        },
+    },
+    "tfidf_word_char_logreg_c6_balanced_char80k": {
+        "description": "Word (1-2 grams) + char_wb (3-5 grams, max_features=80k, min_df=2) TF-IDF with logistic regression (C=6, class_weight=balanced).",
+        "vectorizer": {
+            "word": {
+                "ngram_range": (1, 2),
+                "max_features": 40000,
+                "min_df": 2,
+                "sublinear_tf": True,
+            },
+            "char": {
+                "ngram_range": (3, 5),
+                "max_features": 80000,
+                "min_df": 2,
+                "sublinear_tf": True,
+            },
+        },
+        "model": {
+            "type": "logistic_regression",
+            "C": 6.0,
+            "max_iter": 1000,
+            "solver": "lbfgs",
+            "class_weight": "balanced",
+            "random_state": DEFAULT_SEED,
+        },
+    },
     "tfidf_word_char_lexical_logreg": {
         "description": "Word (1-2 grams) + char_wb (3-5 grams) TF-IDF with engineered lexical cue features and logistic regression.",
         "vectorizer": {
@@ -417,6 +495,38 @@ EXPERIMENT_REGISTRY = {
         "model": {
             "type": "logistic_regression",
             "C": 5.0,
+            "max_iter": 1000,
+            "solver": "lbfgs",
+            "random_state": DEFAULT_SEED,
+        },
+    },
+    "tfidf_word_char_svd128_logreg_c4": {
+        "description": "Word (1-2 grams) + char_wb (3-5 grams) TF-IDF reduced to 128 SVD components with logistic regression (C=4).",
+        "vectorizer": {
+            "word": {
+                "ngram_range": (1, 2),
+                "max_features": 40000,
+                "min_df": 2,
+                "sublinear_tf": True,
+            },
+            "char": {
+                "ngram_range": (3, 5),
+                "max_features": 60000,
+                "min_df": 3,
+                "sublinear_tf": True,
+            },
+            "svd": {
+                "n_components": 128,
+                "random_state": DEFAULT_SEED,
+            },
+            "svd_scaler": {
+                "with_mean": True,
+                "with_std": True,
+            },
+        },
+        "model": {
+            "type": "logistic_regression",
+            "C": 4.0,
             "max_iter": 1000,
             "solver": "lbfgs",
             "random_state": DEFAULT_SEED,
