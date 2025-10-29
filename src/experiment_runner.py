@@ -446,6 +446,83 @@ EXPERIMENT_REGISTRY = {
             "random_state": DEFAULT_SEED,
         },
     },
+    "tfidf_word_char_logreg_c7_balanced_char80k": {
+        "description": "Word (1-2 grams) + char_wb (3-5 grams, max_features=80k, min_df=2) TF-IDF with logistic regression (C=7, class_weight=balanced).",
+        "vectorizer": {
+            "word": {
+                "ngram_range": (1, 2),
+                "max_features": 40000,
+                "min_df": 2,
+                "sublinear_tf": True,
+            },
+            "char": {
+                "ngram_range": (3, 5),
+                "max_features": 80000,
+                "min_df": 2,
+                "sublinear_tf": True,
+            },
+        },
+        "model": {
+            "type": "logistic_regression",
+            "C": 7.0,
+            "max_iter": 1200,
+            "solver": "lbfgs",
+            "class_weight": "balanced",
+            "random_state": DEFAULT_SEED,
+        },
+    },
+    "tfidf_word_char_logreg_c7_balanced_char80k_cv123": {
+        "description": "Word (1-2 grams) + char_wb (3-5 grams, max_features=80k, min_df=2) TF-IDF with logistic regression (C=7, class_weight=balanced), CV seed 123.",
+        "vectorizer": {
+            "word": {
+                "ngram_range": (1, 2),
+                "max_features": 40000,
+                "min_df": 2,
+                "sublinear_tf": True,
+            },
+            "char": {
+                "ngram_range": (3, 5),
+                "max_features": 80000,
+                "min_df": 2,
+                "sublinear_tf": True,
+            },
+        },
+        "model": {
+            "type": "logistic_regression",
+            "C": 7.0,
+            "max_iter": 1200,
+            "solver": "lbfgs",
+            "class_weight": "balanced",
+            "random_state": DEFAULT_SEED,
+            "cv_random_state": 123,
+        },
+    },
+    "tfidf_word_char_logreg_c7_balanced_char80k_cv456": {
+        "description": "Word (1-2 grams) + char_wb (3-5 grams, max_features=80k, min_df=2) TF-IDF with logistic regression (C=7, class_weight=balanced), CV seed 456.",
+        "vectorizer": {
+            "word": {
+                "ngram_range": (1, 2),
+                "max_features": 40000,
+                "min_df": 2,
+                "sublinear_tf": True,
+            },
+            "char": {
+                "ngram_range": (3, 5),
+                "max_features": 80000,
+                "min_df": 2,
+                "sublinear_tf": True,
+            },
+        },
+        "model": {
+            "type": "logistic_regression",
+            "C": 7.0,
+            "max_iter": 1200,
+            "solver": "lbfgs",
+            "class_weight": "balanced",
+            "random_state": DEFAULT_SEED,
+            "cv_random_state": 456,
+        },
+    },
     "tfidf_word_char_logreg_c7_balanced_char80k_prune": {
         "description": "Word (1-2 grams) + char_wb (3-5 grams, max_features=80k, min_df=2, max_df=0.9) TF-IDF with logistic regression (C=7, class_weight=balanced).",
         "vectorizer": {

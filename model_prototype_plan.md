@@ -1,3 +1,15 @@
+## Iteration 2025-10-30 (Char pruning seed study)
+
+### Budget
+- Overall wall-clock budget: 1.2 hours (target ≤45 minutes of active compute).
+- Per-training-run timeout: 20 minutes (expect ~20 minutes per 5-fold CV run with the 80k char vocab).
+- Seeds: {42, 123, 456}.
+
+### Hypotheses
+1. **C=7 char80k balanced logistic (no max_df), CV seed 42** — Validate whether removing the max_df=0.9 filter hurts performance relative to the 0.3819 best; anticipate a slight log-loss increase (≥0.001) and ≤20 minutes runtime.
+2. **C=7 char80k balanced logistic (no max_df), CV seed 123** — Check if the degradation persists under an alternate fold split; expect similar variance bounds and comparable compute cost (~20 minutes).
+3. **C=7 char80k balanced logistic (no max_df), CV seed 456** — Confirm behaviour across a third CV seed to isolate random variance versus pruning effects; expect results within ±0.003 of the seed-42 run.
+
 ## Iteration 2025-10-29 (Char-pruned validation & diagnostics)
 
 ### Budget
