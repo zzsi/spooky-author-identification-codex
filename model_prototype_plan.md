@@ -1,15 +1,15 @@
-## Iteration 2025-10-30 (Dimensionality reduction & regularization follow-up)
+## Iteration 2025-10-29 (Seed validation & SVD refinement)
 
 ### Budget
-- Overall wall-clock budget: 1.25 hours (aim to finish within 1 hour).
-- Per-training-run timeout: 18 minutes (prefer ≤12 minutes).
+- Overall wall-clock budget: 1.1 hours (aim to finish within 55 minutes of active compute).
+- Per-training-run timeout: 18 minutes (prefer ≤15 minutes).
 - Seeds: {42, 123, 456}.
 
 ### Hypotheses
-1. **TruncatedSVD (≈128 comps) + logistic regression (C tuned around 2–4)** — Compress TF-IDF to dense components to capture cross-token interactions while stabilizing LightGBM-style gains; expect ≤0.006 log-loss change (improve or degrade) with ~25 minutes including decomposition caching.
-2. **Logistic high-C sweep (C∈{7,8}, class_weight∈{None,'balanced'})** — Confirm whether looser regularization continues to help or introduces overfitting; target ≥0.001 log-loss improvement if gains persist (≈20 minutes using cached vectorizers).
-3. **Char n-gram cap adjustment (3–5 with max_features 80k, min_df 2)** — Test whether allowing denser char vocabulary without extending n-gram range recovers missed HPL cues; expect small (<0.003) movement, ~18 minutes per run.
-4. **Hybrid TF-IDF + SVD residual features (concatenate 128-component SVD with top lexical cues)** — Gauge if combining dense semantic factors with curated cues reduces HPL↔EAP confusions (≈28 minutes end-to-end).
+1. **C=7 balanced logistic with CV seed 123** — Re-run the current best pipeline with StratifiedKFold(random_state=123) to verify the uplift persists under alternate folds; expect |Δ log-loss| ≤0.002 relative to seed 42 and ~18 minutes leveraging cached vectorizers.
+2. **C=7 balanced logistic with CV seed 456** — Further robustness check on a second alternate fold split; anticipate similar variance bounds as seed 123 with ~18 minutes runtime.
+3. **Char TF-IDF pruning (max_df=0.9, min_df=2, max_features=80k)** — Remove ubiquitous character shards while keeping the expanded vocabulary to stabilise gains; target ≥0.0005 log-loss reduction with ≈19 minutes compute.
+4. **TF-IDF → TruncatedSVD (256 comps) + logistic (C=6)** — Increase the retained latent dimensions and drop scaling to avoid the prior collapse; expect ≤0.01 log-loss movement (ideally downward) with ~24 minutes including SVD fitting.
 
 ## Iteration 2025-10-29 (Lexical feature refinement)
 

@@ -10,3 +10,9 @@
 1. Trace top HPL↔EAP misclassifications back to raw text snippets to annotate distinctive lexical markers.
 2. Quantify per-author frequency of candidate cue tokens (e.g., `cthulhu`, `monstrous`, archaic contractions) to support engineered ratios.
 3. Validate whether misclassified cases correlate with sentence length or punctuation density to inform feature scaling tweaks.
+
+## Refresh 2025-10-29 (evening)
+
+1. Profile the expanded 80k char vocabulary to flag ubiquitous n-grams for pruning (global frequency vs author-specific lift).
+2. Examine misclassified sentences under alternate CV seeds to spot recurring character fragments that should be kept or dropped.
+3. Record explained-variance curves for SVD component counts (128–256) to guide dimensionality choices ahead of logistic experiments.

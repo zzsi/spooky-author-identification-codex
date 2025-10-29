@@ -1,0 +1,81 @@
+{
+  "experiment_id": "tfidf_word_char_svd256_logreg_c6_balanced",
+  "description": "Word (1-2 grams) + char_wb (3-5 grams) TF-IDF reduced to 256 SVD components with logistic regression (C=6, class_weight=balanced).",
+  "params": {
+    "vectorizer": {
+      "word": {
+        "ngram_range": [
+          1,
+          2
+        ],
+        "max_features": 40000,
+        "min_df": 2,
+        "sublinear_tf": true
+      },
+      "char": {
+        "ngram_range": [
+          3,
+          5
+        ],
+        "max_features": 60000,
+        "min_df": 3,
+        "sublinear_tf": true
+      },
+      "svd": {
+        "n_components": 256,
+        "random_state": 42
+      }
+    },
+    "model": {
+      "type": "logistic_regression",
+      "C": 6.0,
+      "max_iter": 1200,
+      "solver": "lbfgs",
+      "class_weight": "balanced",
+      "random_state": 42
+    }
+  },
+  "fold_results": [
+    {
+      "fold": 1,
+      "random_state": 42,
+      "log_loss": 0.5863417672727641,
+      "fit_time_s": 7.899536750046536
+    },
+    {
+      "fold": 2,
+      "random_state": 42,
+      "log_loss": 0.606130362125286,
+      "fit_time_s": 7.854350958019495
+    },
+    {
+      "fold": 3,
+      "random_state": 42,
+      "log_loss": 0.6001057685102854,
+      "fit_time_s": 7.992213207995519
+    },
+    {
+      "fold": 4,
+      "random_state": 42,
+      "log_loss": 0.5883526241951145,
+      "fit_time_s": 7.887093833007384
+    },
+    {
+      "fold": 5,
+      "random_state": 42,
+      "log_loss": 0.5720073369054197,
+      "fit_time_s": 7.90979491599137
+    }
+  ],
+  "cv_mean": 0.5905875718017739,
+  "cv_std": 0.013232737578911557,
+  "ci_low": 0.5789885659058679,
+  "ci_high": 0.6021865776976799,
+  "fit_time_s": 39.542989665060304,
+  "metric_name": "log_loss",
+  "higher_is_better": false,
+  "fold_scheme": "StratifiedKFold(n_splits=5, shuffle=True, random_state=42)",
+  "seeds": [
+    42
+  ]
+}
