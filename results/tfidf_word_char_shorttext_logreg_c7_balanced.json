@@ -1,0 +1,86 @@
+{
+  "experiment_id": "tfidf_word_char_shorttext_logreg_c7_balanced",
+  "description": "Word (1-2 grams) + char (3-5 grams, 80k, min_df=2, max_df=0.9) + short-text features (20 function word/POS features) with logistic regression (C=7, class_weight=balanced).",
+  "params": {
+    "vectorizer": {
+      "word": {
+        "ngram_range": [
+          1,
+          2
+        ],
+        "max_features": 40000,
+        "min_df": 2,
+        "sublinear_tf": true
+      },
+      "char": {
+        "ngram_range": [
+          3,
+          5
+        ],
+        "max_features": 80000,
+        "min_df": 2,
+        "max_df": 0.9,
+        "sublinear_tf": true
+      },
+      "short_text": true
+    },
+    "model": {
+      "type": "logistic_regression",
+      "C": 7.0,
+      "max_iter": 1500,
+      "solver": "lbfgs",
+      "class_weight": "balanced",
+      "random_state": 42
+    }
+  },
+  "fold_results": [
+    {
+      "fold": 1,
+      "random_state": 42,
+      "log_loss": 0.46916925989168656,
+      "fit_time_s": 61.82551437499933,
+      "repeat": 1
+    },
+    {
+      "fold": 2,
+      "random_state": 42,
+      "log_loss": 0.484322026540819,
+      "fit_time_s": 59.34201500000199,
+      "repeat": 1
+    },
+    {
+      "fold": 3,
+      "random_state": 42,
+      "log_loss": 0.4683855103533581,
+      "fit_time_s": 58.822491957980674,
+      "repeat": 1
+    },
+    {
+      "fold": 4,
+      "random_state": 42,
+      "log_loss": 0.4697888928471034,
+      "fit_time_s": 59.34449087502435,
+      "repeat": 1
+    },
+    {
+      "fold": 5,
+      "random_state": 42,
+      "log_loss": 0.4848047695279893,
+      "fit_time_s": 59.1420470829471,
+      "repeat": 1
+    }
+  ],
+  "cv_mean": 0.47529409183219123,
+  "cv_std": 0.008477999108738908,
+  "ci_low": 0.4678627979626247,
+  "ci_high": 0.48272538570175777,
+  "fit_time_s": 298.47655929095345,
+  "metric_name": "log_loss",
+  "higher_is_better": false,
+  "fold_scheme": "StratifiedKFold(n_splits=5, shuffle=True, random_state=42)",
+  "seeds": [
+    42
+  ],
+  "oof_predictions_path": "/Users/zzsi/projects/spooky-author-identification-codex-20251029/oof_predictions/tfidf_word_char_shorttext_logreg_c7_balanced/tfidf_word_char_shorttext_logreg_c7_balanced/oof_predictions.csv",
+  "fold_metrics_path": "/Users/zzsi/projects/spooky-author-identification-codex-20251029/oof_predictions/tfidf_word_char_shorttext_logreg_c7_balanced/tfidf_word_char_shorttext_logreg_c7_balanced/fold_metrics.csv"
+}

@@ -1,0 +1,40 @@
+{
+  "experiment_id": "tfidf_word_char_shorttext_logreg_c7_balanced",
+  "description": "Word (1-2 grams) + char (3-5 grams, 80k, min_df=2, max_df=0.9) + short-text features (20 function word/POS features) with logistic regression (C=7, class_weight=balanced).",
+  "classes": [
+    "EAP",
+    "HPL",
+    "MWS"
+  ],
+  "vectorizer": {
+    "word": {
+      "ngram_range": [
+        1,
+        2
+      ],
+      "max_features": 40000,
+      "min_df": 2,
+      "sublinear_tf": true
+    },
+    "char": {
+      "ngram_range": [
+        3,
+        5
+      ],
+      "max_features": 80000,
+      "min_df": 2,
+      "max_df": 0.9,
+      "sublinear_tf": true
+    },
+    "short_text": true
+  },
+  "model": {
+    "type": "logistic_regression",
+    "C": 7.0,
+    "max_iter": 1500,
+    "solver": "lbfgs",
+    "class_weight": "balanced",
+    "random_state": 42
+  },
+  "timestamp": "2025-10-29T20:04:47Z"
+}
